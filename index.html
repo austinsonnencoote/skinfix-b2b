@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skinfix × Shopify B2B — Setup Guide</title>
+  <style>
+    :root {
+      --bg: #F8F5F0;
+      --surface: #FFFFFF;
+      --accent: #B8895A;
+      --accent-dark: #9A7248;
+      --accent-light: #F5EDE0;
+      --dark: #1A1818;
+      --mid: #4A4540;
+      --muted: #8A8480;
+      --border: #E5DDD5;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--dark); line-height: 1.6;
+    }
+
+    /* ── Gate ── */
+    #gate {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; z-index: 1000;
+      transition: opacity 0.4s;
+    }
+    #gate.hidden { opacity: 0; pointer-events: none; }
+    .gate-box {
+      background: white; border-radius: 16px; padding: 52px 44px;
+      max-width: 420px; width: 92%; text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 40px rgba(0,0,0,0.07);
+    }
+    .gate-logo {
+      font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 28px;
+    }
+    .gate-box h2 { font-size: 22px; font-weight: 700; color: var(--dark); margin-bottom: 10px; }
+    .gate-box p { font-size: 14px; color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
+    .gate-box input {
+      width: 100%; padding: 13px 16px;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 15px; color: var(--dark); outline: none;
+      transition: border-color 0.2s; margin-bottom: 12px;
+      background: #FAFAFA;
+    }
+    .gate-box input:focus { border-color: var(--accent); background: white; }
+    .gate-box button {
+      width: 100%; padding: 14px; background: var(--accent); color: white;
+      border: none; border-radius: 8px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: background 0.2s; letter-spacing: 0.02em;
+    }
+    .gate-box button:hover { background: var(--accent-dark); }
+    .gate-error { font-size: 13px; color: #C0392B; margin-top: 10px; min-height: 18px; }
+    .gate-fine { font-size: 12px; color: var(--muted); margin-top: 22px; }
+
+    /* ── Layout ── */
+    .wrap { max-width: 840px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── Header ── */
+    header { background: var(--dark); padding: 44px 0 40px; }
+    .header-inner { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .header-brand { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 10px; }
+    header h1 { font-size: 30px; font-weight: 700; color: white; line-height: 1.2; }
+    .header-sub { font-size: 14px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+    .header-badge {
+      background: var(--accent); color: white; font-size: 11px; font-weight: 700;
+      padding: 7px 16px; border-radius: 20px; letter-spacing: 0.06em;
+      text-transform: uppercase; white-space: nowrap; align-self: flex-start; margin-top: 6px;
+    }
+
+    /* ── Sections ── */
+    section { padding: 56px 0; }
+    section + section { border-top: 1px solid var(--border); }
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+    }
+    h2 { font-size: 23px; font-weight: 700; color: var(--dark); margin-bottom: 10px; }
+    .section-intro { font-size: 15px; color: var(--mid); margin-bottom: 36px; max-width: 660px; line-height: 1.7; }
+
+    /* ── Recap grid ── */
+    .recap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .recap-grid { grid-template-columns: 1fr; } }
+    .recap-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    .recap-card h4 {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--accent); margin-bottom: 14px;
+    }
+    .recap-card ul { list-style: none; }
+    .recap-card ul li {
+      font-size: 14px; color: var(--mid); padding: 6px 0 6px 20px;
+      position: relative; border-bottom: 1px solid #F0EBE5; line-height: 1.5;
+    }
+    .recap-card ul li:last-child { border-bottom: none; }
+    .recap-card ul li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 13px; }
+
+    /* ── Steps ── */
+    .steps { display: flex; flex-direction: column; gap: 18px; }
+    .step-card {
+      background: white; border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 26px 26px 26px 76px; position: relative;
+    }
+    .step-card.highlight { border-left: 3px solid var(--accent); }
+    .step-num {
+      position: absolute; left: 22px; top: 22px;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--accent-light); color: var(--accent);
+      font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-card.highlight .step-num { background: var(--accent); color: white; }
+    .step-card h3 { font-size: 16px; font-weight: 700; color: var(--dark); margin-bottom: 9px; }
+    .step-card p { font-size: 14px; color: var(--mid); margin-bottom: 14px; line-height: 1.7; }
+    .step-card .tip {
+      background: var(--accent-light); border-left: 3px solid var(--accent);
+      padding: 11px 15px; border-radius: 4px; font-size: 13px; color: var(--mid);
+      margin-bottom: 16px; line-height: 1.6;
+    }
+    .resource-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rl {
+      font-size: 13px; color: var(--accent); text-decoration: none;
+      background: white; border: 1px solid var(--border); border-radius: 6px;
+      padding: 5px 12px; transition: all 0.15s; white-space: nowrap;
+    }
+    .rl:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* ── Timeline ── */
+    .timeline { position: relative; padding-left: 32px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px;
+      width: 2px; background: var(--border);
+    }
+    .tl-item { position: relative; margin-bottom: 32px; }
+    .tl-dot {
+      position: absolute; left: -32px; top: 3px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--accent-light); border: 2px solid var(--accent);
+    }
+    .tl-item.now .tl-dot { background: var(--accent); }
+    .tl-date { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 4px; }
+    .tl-title { font-size: 16px; font-weight: 700; color: var(--dark); margin-bottom: 5px; }
+    .tl-detail { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ── Resource grid ── */
+    .resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .resource-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .resource-card h5 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mid); margin-bottom: 10px; }
+    .resource-card a { font-size: 13px; color: var(--accent); text-decoration: none; display: block; margin-bottom: 6px; line-height: 1.4; }
+    .resource-card a:hover { text-decoration: underline; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--dark); color: rgba(255,255,255,0.35);
+      text-align: center; padding: 30px 24px; font-size: 12px; letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Email Gate ── -->
+  <div id="gate">
+    <div class="gate-box">
+      <div class="gate-logo">Skinfix × Shopify B2B</div>
+      <h2>Your B2B setup guide is ready</h2>
+      <p>Enter your Skinfix email address to access this guide.</p>
+      <input type="email" id="gate-email" placeholder="you@skinfix.com" autocomplete="email" />
+      <button onclick="unlockGuide()">Access guide</button>
+      <div class="gate-error" id="gate-error"></div>
+      <p class="gate-fine">Prepared by Austin Sonnen-Coote · Shopify Plus</p>
+    </div>
+  </div>
+
+  <script>
+    if (localStorage.getItem('skinfix_b2b_access')) {
+      document.getElementById('gate').style.display = 'none';
+    }
+    document.getElementById('gate-email').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') unlockGuide();
+    });
+    function unlockGuide() {
+      var email = document.getElementById('gate-email').value.trim();
+      var err = document.getElementById('gate-error');
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        err.textContent = 'Please enter a valid email address.';
+        return;
+      }
+      if (email.split('@')[1].toLowerCase() !== 'skinfix.com') {
+        err.textContent = 'This guide is only accessible to Skinfix team members.';
+        return;
+      }
+      err.textContent = '';
+      localStorage.setItem('skinfix_b2b_access', email);
+      var g = document.getElementById('gate');
+      g.classList.add('hidden');
+      setTimeout(function() { g.style.display = 'none'; }, 400);
+    }
+  </script>
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="wrap">
+      <div class="header-inner">
+        <div>
+          <div class="header-brand">Skinfix × Shopify Plus</div>
+          <h1>B2B Setup Guide</h1>
+          <div class="header-sub">Your step-by-step path from zero to live wholesale</div>
+        </div>
+        <div class="header-badge">Skinfix internal only</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Recap ── -->
+  <section>
+    <div class="wrap">
+      <div class="section-label">Where you are today</div>
+      <h2>Call recap</h2>
+      <p class="section-intro">Based on your conversations with the Shopify B2B team (December 2025 and June 2026), here's a clear picture of where Skinfix stands and what's already been decided.</p>
+      <div class="recap-grid">
+
+        <div class="recap-card">
+          <h4>Current state</h4>
+          <ul>
+            <li>~100 active derm accounts placing orders manually by emailing one part-time CS person</li>
+            <li>No capacity to open new derm accounts at current team size</li>
+            <li>Hundreds of derms, spas, and med spas on a waiting list</li>
+            <li>B2B products are case packs — different SKUs from DTC single-unit products</li>
+            <li>Same inventory pool and same 3PL for B2B and DTC (US NJ + Canada)</li>
+            <li>B2B revenue today: ~$80–100K/year — channel has $3M–15M+ potential based on comparable builds</li>
+          </ul>
+        </div>
+
+        <div class="recap-card">
+          <h4>What's been decided</h4>
+          <ul>
+            <li>Blended store: B2B and DTC run on the same Shopify store — no expansion store needed</li>
+            <li>Start with existing derm accounts, then open to spas, med spas, and indie retailers</li>
+            <li>Credit card as primary payment; Net terms for select accounts as needed</li>
+            <li>Shopify Forms for wholesale lead capture — can and should be set up now</li>
+            <li>Side-by-side test order (B2B vs DTC in NetSuite) as the ops alignment tool</li>
+          </ul>
+        </div>
+
+        <div class="recap-card">
+          <h4>Who needs to be aligned</h4>
+          <ul>
+            <li><strong>CEO</strong> — already on board</li>
+            <li><strong>CFO</strong> — supportive, wants to understand reporting flow</li>
+            <li><strong>Ops team (Halifax)</strong> — nervous about NetSuite sync; once they see it, the hesitation goes away. This is a connector config question, not a Shopify question.</li>
+            <li><strong>Jill</strong> — DTC senior manager</li>
+            <li><strong>Kellen</strong> — new Head of DTC, starts June 22nd</li>
+          </ul>
+        </div>
+
+        <div class="recap-card">
+          <h4>Pending from Shopify team</h4>
+          <ul>
+            <li>Shopify GraphQL explorer link — lets your ops/NetSuite team inspect exactly what B2B order data looks like before touching the connector</li>
+            <li>Blended store B2B setup checklist</li>
+            <li>Stakeholder walkthrough call — to be scheduled, ideally before or shortly after Kellen starts June 22nd</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Steps ── -->
+  <section>
+    <div class="wrap">
+      <div class="section-label">Step-by-step guide</div>
+      <h2>Getting from zero to live</h2>
+      <p class="section-intro">Follow these steps in order. The first two can be done right now — before any internal alignment happens — and they'll give you concrete evidence to show your team.</p>
+      <div class="steps">
+
+        <div class="step-card highlight">
+          <div class="step-num">1</div>
+          <h3>Set up a wholesale application form — start today</h3>
+          <p>Install Shopify Forms (free, built by Shopify) and add a wholesale application form to your storefront footer or navigation. When a derm or spa submits the form, Shopify automatically creates a B2B company and customer record in your admin — without giving them any pricing or purchase access. You start building your account pipeline now, while the internal setup happens in parallel.</p>
+          <div class="tip">Amber and Jill can set this up this week. It requires no internal alignment, no NetSuite involvement, and no B2B configuration. It's zero-risk and starts generating leads immediately.</div>
+          <div class="resource-links">
+            <a href="https://apps.shopify.com/shopify-forms" target="_blank" class="rl">Shopify Forms app ↗</a>
+            <a href="https://help.shopify.com/en/manual/b2b/b2b-customer-access" target="_blank" class="rl">B2B customer access ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card highlight">
+          <div class="step-num">2</div>
+          <h3>Create a test company and run a side-by-side order</h3>
+          <p>In Shopify Admin → Customers → Companies, create a test company with one location. Assign yourself as a buyer. Create a $1 test product with B2B pricing applied. Submit one B2B order and one DTC order. Pull both up side by side in NetSuite after they sync.</p>
+          <div class="tip">This is your most effective internal alignment tool. A B2B order in NetSuite looks like a DTC order, plus company name, location, and buyer data added on top. Show your ops team the comparison before the stakeholder meeting — most of the hesitation disappears.</div>
+          <div class="resource-links">
+            <a href="https://help.shopify.com/en/manual/b2b/companies" target="_blank" class="rl">Creating companies ↗</a>
+            <a href="https://help.shopify.com/en/manual/b2b/companies#add-a-location" target="_blank" class="rl">Adding locations ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Build your B2B catalog with trade pricing</h3>
+          <p>Catalogs define which products B2B buyers can see and at what price. Create a "Derm Trade — 50%" catalog for your derm accounts using your case pack SKUs (not the DTC single-unit SKUs). Assign it to your test company location. Log in as the test buyer to verify the pricing appears correctly on the storefront.</p>
+          <div class="tip">You can create multiple catalogs — one per account tier. Start with one for derms at your standard trade margin. Add a catalog for spas or med spas later when you open those channels.</div>
+          <div class="resource-links">
+            <a href="https://help.shopify.com/en/manual/b2b/catalogs" target="_blank" class="rl">B2B catalogs ↗</a>
+            <a href="https://help.shopify.com/en/manual/b2b/catalogs#price-lists" target="_blank" class="rl">Price lists ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3>Enable new customer accounts</h3>
+          <p>Shopify's new customer accounts give B2B buyers a clean portal to log in, check order status, pay outstanding invoices (if on terms), and reorder. Turn this on in Settings → Customer accounts. B2B buyers receive a login link when you activate their company — they don't need to create a new password.</p>
+          <div class="resource-links">
+            <a href="https://help.shopify.com/en/manual/customers/customer-accounts/new-customer-accounts" target="_blank" class="rl">New customer accounts ↗</a>
+            <a href="https://help.shopify.com/en/manual/b2b/b2b-customer-access" target="_blank" class="rl">B2B buyer experience ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">5</div>
+          <h3>Configure payment terms for select accounts (optional)</h3>
+          <p>Most of your DM accounts will pay by credit card — start there. For accounts that need Net 30 or Net 60 terms, set these at the Company Location level in the Shopify admin, not in the catalog. ACH is available for US accounts. Payment terms are a location-level setting, not a catalog setting.</p>
+          <div class="tip">Don't let payment terms block your launch. Set credit card as the default for all accounts. Add terms individually for the few accounts that require them, after you're live.</div>
+          <div class="resource-links">
+            <a href="https://help.shopify.com/en/manual/b2b/payment-terms" target="_blank" class="rl">Payment terms ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">6</div>
+          <h3>Review and update your NetSuite connector</h3>
+          <p>Ask your ops or tech team: are you on the native NetSuite connector or Celigo? The connector needs to be configured to pull company name, location, and buyer data from B2B orders — this is a connector configuration change, not a Shopify change. If you're on Celigo (the more flexible option), this is typically a field mapping update. If you're on the native connector, check whether B2B fields are supported in your version.</p>
+          <div class="tip">Use the Shopify GraphQL explorer link that Rick is sending to inspect exactly what fields a B2B order exposes. Your ops/NetSuite team can review the schema before anyone touches the connector config — takes the mystery out of it.</div>
+          <div class="resource-links">
+            <a href="https://shopify.dev/docs/api/admin-graphql" target="_blank" class="rl">GraphQL Admin API ↗</a>
+            <a href="https://help.shopify.com/en/manual/fulfillment/shopify-flow/connectors" target="_blank" class="rl">Shopify connectors ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">7</div>
+          <h3>Run your stakeholder walkthrough</h3>
+          <p>Once the test order has been run and the NetSuite connector has been reviewed, bring in the full group: CFO, ops team, Jill, and eventually Kellen (starts June 22nd). Walk them through the live test order side by side — B2B in Shopify admin, DTC in Shopify admin, both in NetSuite. The Shopify B2B team (Austin and Rick) can join this call to handle technical questions live.</p>
+          <div class="tip">The talk track that works: "Lower lift, more automation, less manual work long-term." The ops team loves Shopify — they're just nervous about change. Keep it concrete and show, don't tell.</div>
+          <div class="resource-links">
+            <a href="https://help.shopify.com/en/manual/b2b" target="_blank" class="rl">Full B2B docs ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">8</div>
+          <h3>Bulk onboard your existing 80–100 accounts</h3>
+          <p>Once the connector is confirmed and the stakeholder walkthrough is done, start migrating your existing derm accounts. Do the first 5–10 manually to get comfortable with the company → location → catalog → buyer flow. Then use Matrixify to bulk import the remaining accounts via CSV.</p>
+          <div class="tip">When building your Matrixify import file, download their sample CSV first and follow the exact column naming (format: "B2B: Company: Name"). Don't create your own column headers — match the template precisely.</div>
+          <div class="resource-links">
+            <a href="https://matrixify.app/b2b/" target="_blank" class="rl">Matrixify B2B import ↗</a>
+            <a href="https://help.shopify.com/en/manual/b2b/companies" target="_blank" class="rl">Companies documentation ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">9</div>
+          <h3>Launch pilot cohort and go live</h3>
+          <p>Activate your first 5–10 derm accounts. Send them their login links with a short note explaining how to access the wholesale store. Walk the first few through their initial orders. Once you've confirmed orders are flowing through to NetSuite correctly, open the wholesale application form publicly and begin onboarding new accounts from your waiting list.</p>
+          <div class="resource-links">
+            <a href="https://help.shopify.com/en/manual/b2b/getting-started" target="_blank" class="rl">B2B getting started ↗</a>
+            <a href="https://help.shopify.com/en/manual/b2b" target="_blank" class="rl">B2B full documentation ↗</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Timeline ── -->
+  <section>
+    <div class="wrap">
+      <div class="section-label">Timeline</div>
+      <h2>Path to live — June through September 2026</h2>
+      <p class="section-intro">A realistic timeline built backwards from a September full-scale launch, based on your team capacity, Kellen's June 22nd start date, and what still needs internal alignment.</p>
+      <div class="timeline">
+
+        <div class="tl-item now">
+          <div class="tl-dot"></div>
+          <div class="tl-date">Now — June 6</div>
+          <div class="tl-title">Quick wins before alignment</div>
+          <div class="tl-detail">Set up Shopify Forms wholesale application form on the storefront (Amber + Jill). Create a test company + $1 test product. Submit one B2B order and one DTC order. Review GraphQL schema link from Rick. Screenshot both orders in NetSuite for the stakeholder meeting.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">June 9–13</div>
+          <div class="tl-title">Connector review + catalog build</div>
+          <div class="tl-detail">Ops team reviews GraphQL link and confirms connector config needed (native vs. Celigo). Build the derm trade catalog. Enable new customer accounts. Confirm payment config (credit card default, terms for select accounts).</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">June 16–21</div>
+          <div class="tl-title">Internal stakeholder walkthrough</div>
+          <div class="tl-detail">Full group walk-through with CFO, ops, Jill. Show side-by-side order comparison live. NetSuite connector updated to handle B2B fields. Green light to move to pilot. Shopify B2B team (Austin + Rick) to join if helpful.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">June 22 — Kellen starts</div>
+          <div class="tl-title">Pilot launch</div>
+          <div class="tl-detail">Activate first 5–10 derm pilot accounts. Send login links. Monitor first orders through to NetSuite. Kellen's arrival adds internal bandwidth right as the pilot is going live.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">July 2026</div>
+          <div class="tl-title">Bulk onboard existing accounts</div>
+          <div class="tl-detail">Use Matrixify to import remaining ~90 existing derm accounts. Open wholesale application form publicly. Begin outreach to spas and med spas (Formula Fig, etc.) from the waiting list.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">August 2026</div>
+          <div class="tl-title">Active growth mode</div>
+          <div class="tl-detail">Onboard new accounts weekly from the application form. Refine catalog tiers based on account mix. Track B2B channel revenue separately. Build the case for a dedicated wholesale account rep hire.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">September 2026</div>
+          <div class="tl-title">Full scale</div>
+          <div class="tl-detail">All existing accounts live. Application form actively filling the pipeline. Target: 200+ active B2B accounts. Revenue run rate visible and growing. Hire wholesale account rep to own the channel going forward.</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Resources ── -->
+  <section>
+    <div class="wrap">
+      <div class="section-label">Quick reference</div>
+      <h2>Shopify B2B resources</h2>
+      <div class="resource-grid">
+
+        <div class="resource-card">
+          <h5>Getting started</h5>
+          <a href="https://help.shopify.com/en/manual/b2b/getting-started" target="_blank">B2B getting started ↗</a>
+          <a href="https://help.shopify.com/en/manual/b2b" target="_blank">Full B2B documentation ↗</a>
+        </div>
+
+        <div class="resource-card">
+          <h5>Companies & Locations</h5>
+          <a href="https://help.shopify.com/en/manual/b2b/companies" target="_blank">Creating companies ↗</a>
+          <a href="https://help.shopify.com/en/manual/b2b/companies#add-a-location" target="_blank">Managing locations ↗</a>
+        </div>
+
+        <div class="resource-card">
+          <h5>Catalogs & Pricing</h5>
+          <a href="https://help.shopify.com/en/manual/b2b/catalogs" target="_blank">B2B catalogs ↗</a>
+          <a href="https://help.shopify.com/en/manual/b2b/catalogs#price-lists" target="_blank">Price lists ↗</a>
+        </div>
+
+        <div class="resource-card">
+          <h5>Payment terms</h5>
+          <a href="https://help.shopify.com/en/manual/b2b/payment-terms" target="_blank">Payment terms ↗</a>
+          <a href="https://help.shopify.com/en/manual/payments/shopify-payments" target="_blank">Shopify Payments ↗</a>
+        </div>
+
+        <div class="resource-card">
+          <h5>Customer accounts</h5>
+          <a href="https://help.shopify.com/en/manual/customers/customer-accounts/new-customer-accounts" target="_blank">New customer accounts ↗</a>
+          <a href="https://help.shopify.com/en/manual/b2b/b2b-customer-access" target="_blank">B2B buyer access ↗</a>
+        </div>
+
+        <div class="resource-card">
+          <h5>Lead capture</h5>
+          <a href="https://apps.shopify.com/shopify-forms" target="_blank">Shopify Forms app ↗</a>
+          <a href="https://help.shopify.com/en/manual/online-store/themes/customizing-themes" target="_blank">Theme customization ↗</a>
+        </div>
+
+        <div class="resource-card">
+          <h5>Data & integrations</h5>
+          <a href="https://shopify.dev/docs/api/admin-graphql" target="_blank">GraphQL Admin API ↗</a>
+          <a href="https://help.shopify.com/en/manual/fulfillment/shopify-flow/connectors" target="_blank">Shopify connectors ↗</a>
+        </div>
+
+        <div class="resource-card">
+          <h5>Bulk import</h5>
+          <a href="https://matrixify.app/b2b/" target="_blank">Matrixify for B2B ↗</a>
+          <a href="https://help.shopify.com/en/manual/b2b/companies" target="_blank">Company bulk setup ↗</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer>
+    Prepared by Austin Sonnen-Coote · Shopify Plus · For Skinfix internal use only
+  </footer>
+
+</body>
+</html>
